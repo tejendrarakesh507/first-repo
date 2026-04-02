@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Agency Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Tejendra's Gas Agency Dashboard</h1>
+        <a href="/monthly_report" class="btn btn-warning">Generate Monthly PDF Report</a>
+    </div>
+
+    <div class="card mb-5">
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Add Daily Record</h4>
+        </div>
+        <div class="card-body">
+            <form action="/add" method="POST">
+                
+                <h5 class="text-secondary mt-2 border-bottom pb-2">1. Cylinder Management</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Cylinder Type</label>
+                        <select class="form-select" name="cyl_type" required>
+                            <option value="14.2 kg Domestic">14.2 kg Domestic</option>
+                            <option value="19 kg Commercial">19 kg Commercial</option>
+                            <option value="5 kg FTL">5 kg Chhotu</option>
+                            <option value="47.5 kg Industrial">47.5 kg Industrial</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Opening Stock</label>
+                        <input type="number" class="form-control" name="stock_old" required value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">New Stock Arrived</label>
+                        <input type="number" class="form-control" name="stock_new" required value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Distributed Today</label>
+                        <input type="number" class="form-control" name="distributed" required value="0">
+                    </div>
+                </div>
+
+                <h5 class="text-secondary border-bottom pb-2">2. Hardware & Accessories</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Regulators Sold</label>
+                        <input type="number" class="form-control" name="regulators" required value="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Gas Pipes Sold</label>
+                        <input type="number" class="form-control" name="pipes" required value="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Stoves Sold</label>
+                        <input type="number" class="form-control" name="stoves" required value="0" placeholder="Total across all types">
+                    </div>
+                </div>
+
+                <h5 class="text-secondary border-bottom pb-2">3. Office Expenses</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Miscellaneous Expense Amount (₹)</label>
+                        <input type="number" step="0.01" class="form-control" name="misc_expense" required value="0">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Expense Description</label>
+                        <input type="text" class="form-control" name="description" placeholder="e.g., Tea, stationery, tempo fuel...">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 fs-5">Save Today's Record</button>
+            </form>
+        </div>
+    </div>
+
+    <h3 class="mb-3">Recent Daily Records</h3>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Cyl Type</th>
+                    <th>Opening</th>
+                    <th>New</th>
+                    <th>Distributed</th>
+                    <th>Remaining</th>
+                    <th>Regulators</th>
+                    <th>Pipes</th>
+                    <th>Stoves</th>
+                    <th>Expenses</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td><strong>{{ record.date }}</strong></td>
+                    <td>{{ record.cyl_type }}</td>
+                    <td>{{ record.stock_old }}</td>
+                    <td class="text-success">+{{ record.stock_new }}</td>
+                    <td class="text-danger">-{{ record.distributed }}</td>
+                    <td class="fw-bold text-primary">{{ (record.stock_old + record.stock_new) - record.distributed }}</td>
+                    <td>{{ record.regulators }}</td>
+                    <td>{{ record.pipes }}</td>
+                    <td>{{ record.stoves }}</td>
+                    <td>₹{{ record.misc_expense }}<br><small class="text-muted">{{ record.description }}</small></td>
+                    <td>
+                        <a href="/report/{{ record.id }}" class="btn btn-sm btn-outline-danger">Download PDF</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="11" class="text-center text-muted py-4">No records found. Start adding daily logs above!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
